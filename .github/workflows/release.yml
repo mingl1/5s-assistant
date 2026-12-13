@@ -12,8 +12,8 @@ permissions:
 jobs:
   publish-tauri:
     name: Release Build (${{ matrix.platform }})
-    fail-fast: false
     strategy:
+      fail-fast: false
       matrix:
         include:
           - platform: windows

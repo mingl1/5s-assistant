@@ -63,8 +63,8 @@ jobs:
   build:
     name: Build Desktop App (${{ matrix.platform }})
     needs: checks
-    fail-fast: false
     strategy:
+      fail-fast: false
       matrix:
         include:
           - platform: windows
