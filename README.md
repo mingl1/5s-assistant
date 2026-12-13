@@ -57,6 +57,20 @@ Built installers are output under `src-tauri/target/release/bundle/`:
 
 ---
 
+## CI/CD & Downloading Pre-Built Executables
+
+GitHub Actions automatically builds and packages desktop installers for Windows and macOS:
+
+- **PR & `main` Builds (`.github/workflows/ci.yml`):** Every pull request and push to `main` runs frontend/Rust checks and uploads downloadable Windows (`.exe`, `.msi`) and macOS (`.dmg`) build artifacts under the **Actions** tab.
+- **GitHub Releases (`.github/workflows/release.yml`):** Pushing a version tag (`v*`) builds Windows and macOS installers and publishes them directly to the repository's **Releases** page:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+---
+
 ## Running Tests & Checks
 
 ```bash
