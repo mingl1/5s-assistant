@@ -4,8 +4,7 @@ export type EnemySource =
   | "clash_scouting"
   | "gameflow_loading"
   | "live_client_api"
-  | "manual_paste"
-  | "simulator";
+  | "manual_paste";
 
 export type EnemyVisibility = "visible" | "hidden" | "unresolved";
 
@@ -45,7 +44,6 @@ export interface AppSnapshot {
   multiOpggUrl: string | null;
   autoOpenedForSession: boolean;
   lastAutoOpenMessage: string | null;
-  simulatorScenario: string | null;
   settings: AppSettings;
   statusMessage: string;
 }
@@ -76,43 +74,6 @@ export const OPGG_REGIONS: ReadonlyArray<{ slug: string; label: string }> = [
   { slug: "me", label: "ME" },
 ];
 
-export const SIMULATOR_SCENARIOS: ReadonlyArray<{
-  id: string;
-  label: string;
-  hint: string;
-}> = [
-  {
-    id: "ranked5s_champ_select",
-    label: "Ranked 5s CS",
-    hint: "Queue 710 Champ Select (5 visible)",
-  },
-  {
-    id: "custom_lobby",
-    label: "Custom 5v5",
-    hint: "Pre-draft custom lobby Team 200",
-  },
-  {
-    id: "clash_scouting",
-    label: "Clash Scouting",
-    hint: "Queue 700 opposing bracket roster",
-  },
-  {
-    id: "flex_loading",
-    label: "Flex In-Game (:2999)",
-    hint: "Live Client Data API fallback",
-  },
-  {
-    id: "streamer_mode",
-    label: "Streamer Mode",
-    hint: "Ranked 5s with 2 hidden enemies",
-  },
-  {
-    id: "flex_champ_select_hidden",
-    label: "Flex CS (Hidden)",
-    hint: "Anonymized Flex Champ Select",
-  },
-];
-
 export const INITIAL_SNAPSHOT: AppSnapshot = {
   connection: {
     lcuConnected: false,
@@ -130,7 +91,6 @@ export const INITIAL_SNAPSHOT: AppSnapshot = {
   multiOpggUrl: null,
   autoOpenedForSession: false,
   lastAutoOpenMessage: null,
-  simulatorScenario: null,
   settings: {
     autoOpen: true,
     regionOverride: null,

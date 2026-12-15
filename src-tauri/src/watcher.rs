@@ -12,7 +12,6 @@ use crate::resolver::{
     extract_custom_lobby_enemies, extract_gameflow_loading_enemies, queue_label, ExtractedRoster,
     QUEUE_CLASH,
 };
-use crate::simulator::build_simulated_snapshot;
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
@@ -26,7 +25,6 @@ pub struct RuntimeState {
     pub snapshot: AppSnapshot,
     pub settings: AppSettings,
     pub dedup: SessionDeduplicator,
-    pub simulator_scenario: Option<String>,
     pub identity_cache: HashMap<String, String>,
 }
 
@@ -36,7 +34,6 @@ impl Default for RuntimeState {
             snapshot: AppSnapshot::default(),
             settings: AppSettings::default(),
             dedup: SessionDeduplicator::new(),
-            simulator_scenario: None,
             identity_cache: HashMap::new(),
         }
     }
@@ -52,18 +49,10 @@ pub fn spawn_background_watcher(app: AppHandle, state: SharedState) {
         let (ws_tx, mut ws_rx) = mpsc::channel::<String>(32);
 
         loop {
-            let (sim_scenario, lockfile_override) = {
+            let lockfile_override = {
                 let guard = state.lock().await;
-                (
-                    guard.simulator_scenario.clone(),
-                    guard.settings.lockfile_path_override.clone(),
-                )
+                guard.settings.lockfile_path_override.clone()
             };
-
-            if sim_scenario.is_some() {
-                tokio::time::sleep(Duration::from_millis(500)).await;
-                continue;
-            }
 
             // Ensure LCU connection if available
             if active_lcu.is_none() {
@@ -360,9 +349,6 @@ pub async fn poll_once(
     let mut auto_open_url: Option<(String, String)> = None;
     let new_snapshot = {
         let mut guard = state.lock().await;
-        if guard.simulator_scenario.is_some() {
-            return lcu_alive;
-        }
 
         if let (Some(key), Some(url), Some(src)) = (&session_key, &multi_opgg_url, primary_source) {
             if guard
@@ -401,7 +387,6 @@ pub async fn poll_once(
             multi_opgg_url,
             auto_opened_for_session: auto_opened,
             last_auto_open_message: last_msg,
-            simulator_scenario: None,
             settings: guard.settings.clone(),
             status_message,
         };
@@ -424,70 +409,4 @@ pub async fn poll_once(
     }
 
     lcu_alive
-}
-
-/// Applies a simulated scenario (or exits simulation when `None`) and optionally triggers
-/// the same session-deduplicated auto-open behavior as a real match.
-pub async fn apply_simulation(
-    app: &AppHandle,
-    state: &SharedState,
-    scenario: Option<String>,
-) -> AppSnapshot {
-    let mut url_to_open: Option<String> = None;
-
-    let snap = {
-        let mut guard = state.lock().await;
-        guard.simulator_scenario = scenario.clone();
-
-        match scenario.as_deref() {
-            Some(name) => {
-                if let Some(mut sim) = build_simulated_snapshot(name, &guard.settings) {
-                    let visible_count = sim.enemies.iter().filter(|e| e.riot_id.is_some()).count();
-                    let src = sim
-                        .enemies
-                        .first()
-                        .map(|e| e.source)
-                        .unwrap_or(EnemySource::Simulator);
-                    if let (Some(key), Some(url)) = (&sim.session_key, &sim.multi_opgg_url) {
-                        if guard
-                            .dedup
-                            .should_auto_open(key, visible_count, src, guard.settings.auto_open)
-                        {
-                            guard.dedup.mark_opened(key.clone());
-                            sim.auto_opened_for_session = true;
-                            sim.last_auto_open_message =
-                                Some("Auto-opened simulated Multi-OP.GG once for this scenario.".to_string());
-                            url_to_open = Some(url.clone());
-                        } else {
-                            sim.auto_opened_for_session = guard.dedup.has_opened(key);
-                        }
-                    }
-                    guard.snapshot = sim.clone();
-                    sim
-                } else {
-                    guard.simulator_scenario = None;
-                    guard.snapshot = AppSnapshot {
-                        settings: guard.settings.clone(),
-                        ..AppSnapshot::default()
-                    };
-                    guard.snapshot.clone()
-                }
-            }
-            None => {
-                guard.dedup.reset();
-                guard.snapshot = AppSnapshot {
-                    settings: guard.settings.clone(),
-                    ..AppSnapshot::default()
-                };
-                guard.snapshot.clone()
-            }
-        }
-    };
-
-    if let Some(url) = url_to_open {
-        let _ = app.opener().open_url(&url, None::<&str>);
-    }
-
-    let _ = app.emit(EVENT_STATE_UPDATED, &snap);
-    snap
 }
