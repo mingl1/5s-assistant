@@ -41,11 +41,6 @@ function sourceBadge(source: EnemySource): { label: string; tone: string } {
         label: "Pasted",
         tone: "border-slate-700 bg-slate-800 text-slate-300",
       };
-    case "simulator":
-      return {
-        label: "Simulator",
-        tone: "border-violet-500/30 bg-violet-500/10 text-violet-300",
-      };
   }
 }
 

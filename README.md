@@ -1,8 +1,8 @@
-# 5s Assistant — Multi-OP.GG MVP
+# 5s Assistant — Multi-OP.GG
 
 A lightweight native **Tauri v2** (Rust + React/TypeScript/Tailwind) desktop companion for League of Legends 5v5s that automatically detects your opponents and opens their **Multi-OP.GG** once per lobby/draft/match.
 
-## Features (Phase 1 MVP)
+## Features
 
 - **Mode-Aware Automatic Enemy Detection**
   - **Ranked 5s (`queueId: 710`) Champ Select:** Reads visible `theirTeam` entries from LCU `/lol-champ-select/v1/session` and resolves each `puuid`/`summonerId` to `GameName#TagLine` as soon as Champ Select starts.
@@ -13,7 +13,6 @@ A lightweight native **Tauri v2** (Rust + React/TypeScript/Tailwind) desktop com
 - **Session Deduplication:** Auto-opens Multi-OP.GG **once per lobby / champ select / match** (waits for 5 enemies in Custom lobbies so tabs aren't spammed while players join).
 - **Auto Region Detection:** Reads platform from LCU `/riotclient/region-locale` and maps across all 17 OP.GG regions (`na`, `euw`, `eune`, `kr`, `jp`, `br`, `lan`, `las`, `oce`, `tr`, `ru`, `ph`, `sg`, `th`, `tw`, `vn`, `me`), with manual override.
 - **Instant Paste IGNs Fallback:** Paste Ranked 5s click-to-copy enemy names, `"Name #TAG joined the lobby"` lines, or comma/newline lists to parse & launch Multi-OP.GG immediately.
-- **Built-in Offline Simulator:** Test Ranked 5s Champ Select, Custom 5v5, Clash Scouting, Flex In-Game (`:2999`), Streamer Mode, and hidden Flex Champ Select without needing League open.
 
 ---
 
@@ -37,7 +36,7 @@ npm install
 npm run tauri dev
 ```
 
-To run just the frontend UI in a browser (with the built-in offline simulator active):
+To run just the frontend UI in a browser (LCU and Live Client detection require running the native Tauri app):
 
 ```bash
 npm run dev

@@ -33,7 +33,6 @@ pub enum EnemySource {
     GameflowLoading,
     LiveClientApi,
     ManualPaste,
-    Simulator,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -87,7 +86,6 @@ pub struct AppSnapshot {
     pub multi_opgg_url: Option<String>,
     pub auto_opened_for_session: bool,
     pub last_auto_open_message: Option<String>,
-    pub simulator_scenario: Option<String>,
     pub settings: AppSettings,
     pub status_message: String,
 }
@@ -104,7 +102,6 @@ impl Default for AppSnapshot {
             multi_opgg_url: None,
             auto_opened_for_session: false,
             last_auto_open_message: None,
-            simulator_scenario: None,
             settings: AppSettings::default(),
             status_message: "Waiting for League Client or active match...".to_string(),
         }

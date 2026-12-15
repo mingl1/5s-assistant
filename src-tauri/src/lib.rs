@@ -4,7 +4,6 @@ pub mod live_api;
 pub mod models;
 pub mod opgg;
 pub mod resolver;
-pub mod simulator;
 pub mod watcher;
 
 use crate::lcu::{discover_lockfile, LcuClient};
@@ -12,8 +11,7 @@ use crate::live_api::LiveClientApi;
 use crate::models::{AppSettings, AppSnapshot, ParsedPasteResult};
 use crate::opgg::{build_multi_opgg_url, normalize_region, parse_pasted_igns};
 use crate::watcher::{
-    apply_simulation, poll_once, spawn_background_watcher, RuntimeState, SharedState,
-    EVENT_STATE_UPDATED,
+    poll_once, spawn_background_watcher, RuntimeState, SharedState, EVENT_STATE_UPDATED,
 };
 use std::sync::Arc;
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -123,27 +121,11 @@ async fn parse_and_build_paste(
 }
 
 #[tauri::command]
-async fn set_simulation(
-    app: AppHandle,
-    state: State<'_, SharedState>,
-    scenario: Option<String>,
-) -> Result<AppSnapshot, String> {
-    Ok(apply_simulation(&app, state.inner(), scenario).await)
-}
-
-#[tauri::command]
 async fn refresh_now(app: AppHandle, state: State<'_, SharedState>) -> Result<AppSnapshot, String> {
-    let (sim, lockfile_override) = {
+    let lockfile_override = {
         let guard = state.lock().await;
-        (
-            guard.simulator_scenario.clone(),
-            guard.settings.lockfile_path_override.clone(),
-        )
+        guard.settings.lockfile_path_override.clone()
     };
-    if sim.is_some() {
-        let guard = state.lock().await;
-        return Ok(guard.snapshot.clone());
-    }
 
     let lcu_pair = discover_lockfile(lockfile_override.as_deref())
         .and_then(|(lf, src)| LcuClient::new(&lf).ok().map(|c| (c, src)));
@@ -172,7 +154,6 @@ pub fn run() {
             open_url,
             open_multi_opgg,
             parse_and_build_paste,
-            set_simulation,
             refresh_now,
         ])
         .run(tauri::generate_context!())

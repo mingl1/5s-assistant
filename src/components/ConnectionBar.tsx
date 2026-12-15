@@ -18,7 +18,7 @@ export function ConnectionBar({
   onRefresh,
   onOpenSettings,
 }: ConnectionBarProps) {
-  const { connection, settings, queueLabel, gameflowPhase, simulatorScenario } = snapshot;
+  const { connection, settings, queueLabel, gameflowPhase } = snapshot;
 
   const isQueueActive = snapshot.queueId !== null || gameflowPhase !== "Disconnected";
 
@@ -34,11 +34,6 @@ export function ConnectionBar({
               <h1 className="truncate text-sm font-semibold tracking-tight text-slate-100">
                 5s Assistant
               </h1>
-              {simulatorScenario && (
-                <span className="rounded bg-violet-500/20 px-1.5 py-0.5 text-[10px] font-medium text-violet-300 border border-violet-500/30">
-                  SIM
-                </span>
-              )}
             </div>
             <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-400">
               <span className="inline-flex items-center gap-1">

@@ -3,13 +3,11 @@ import { ConnectionBar } from "./components/ConnectionBar";
 import { EnemyRoster } from "./components/EnemyRoster";
 import { PasteIgnPanel } from "./components/PasteIgnPanel";
 import { SettingsModal } from "./components/SettingsModal";
-import { SimulatorBar } from "./components/SimulatorBar";
 import {
   getState,
   openMultiOpgg,
   openUrl,
   refreshNow,
-  setSimulation,
   subscribeState,
   updateSettings,
 } from "./lib/tauri";
@@ -95,20 +93,6 @@ export function App() {
     }
   };
 
-  const handleSelectScenario = async (scenario: string | null) => {
-    try {
-      const updated = await setSimulation(scenario);
-      setSnapshot(updated);
-      if (scenario) {
-        showToast(`Loaded simulation: ${scenario}`);
-      } else {
-        showToast("Exited simulator — watching League Client.");
-      }
-    } catch (err) {
-      showToast(String(err));
-    }
-  };
-
   return (
     <div className="mx-auto flex min-h-full max-w-xl flex-col gap-3 p-3.5">
       <ConnectionBar
@@ -138,11 +122,6 @@ export function App() {
           onCopyUrl={handleCopyUrl}
         />
       </main>
-
-      <SimulatorBar
-        activeScenario={snapshot.simulatorScenario}
-        onSelectScenario={handleSelectScenario}
-      />
 
       {settingsOpen && (
         <SettingsModal
