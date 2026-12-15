@@ -20,9 +20,7 @@ A lightweight native **Tauri v2** (Rust + React/TypeScript/Tailwind) desktop com
 
 - **Node.js** 20+ and **npm** 10+
 - **Rust** toolchain (latest stable via `rustup`, 1.92+)
-- **OS-specific Tauri v2 prerequisites:**
-  - **Windows 10/11:** Microsoft Visual Studio C++ Build Tools + WebView2 (pre-installed on Windows 10/11)
-  - **macOS:** Xcode Command Line Tools (`xcode-select --install`)
+- **Windows 10/11:** Microsoft Visual Studio C++ Build Tools + WebView2 (pre-installed on Windows 10/11)
 
 ---
 
@@ -50,18 +48,18 @@ npm run dev
 npm run tauri build
 ```
 
-Built installers are output under `src-tauri/target/release/bundle/`:
-- **Windows:** `.msi` and NSIS `.exe`
-- **macOS:** `.app` and `.dmg`
+Built Windows installers are output under `src-tauri/target/release/bundle/`:
+- **NSIS installer:** `.exe`
+- **MSI installer:** `.msi`
 
 ---
 
 ## CI/CD & Downloading Pre-Built Executables
 
-GitHub Actions automatically builds and packages desktop installers for Windows and macOS:
+GitHub Actions automatically builds and packages desktop installers for Windows:
 
-- **PR & `main` Builds (`.github/workflows/ci.yml`):** Every pull request and push to `main` runs frontend/Rust checks and uploads downloadable Windows (`.exe`, `.msi`) and macOS (`.dmg`) build artifacts under the **Actions** tab.
-- **GitHub Releases (`.github/workflows/release.yml`):** Pushing a version tag (`v*`) builds Windows and macOS installers and publishes them directly to the repository's **Releases** page:
+- **PR & `main` Builds (`.github/workflows/ci.yml`):** Every pull request and push to `main` runs frontend/Rust checks and uploads downloadable Windows (`.exe`, `.msi`) build artifacts under the **Actions** tab.
+- **GitHub Releases (`.github/workflows/release.yml`):** Pushing a version tag (`v*`) builds Windows installers and publishes them directly to the repository's **Releases** page:
 
 ```bash
 git tag v0.1.0

@@ -11,16 +11,8 @@ permissions:
 
 jobs:
   publish-tauri:
-    name: Release Build (${{ matrix.platform }})
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: windows
-            os: windows-latest
-          - platform: macos
-            os: macos-latest
-    runs-on: ${{ matrix.os }}
+    name: Release Build (windows)
+    runs-on: windows-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -49,6 +41,6 @@ jobs:
         with:
           tagName: v__VERSION__
           releaseName: "5s Assistant v__VERSION__"
-          releaseBody: "Download the Windows (`.exe` / `.msi`) or macOS (`.dmg`) installer for **5s Assistant** below."
+          releaseBody: "Download the Windows (`.exe` / `.msi`) installer for **5s Assistant** below."
           releaseDraft: false
           prerelease: false
