@@ -18,6 +18,14 @@ use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 use tokio::sync::Mutex;
 
+/// Manual Multi-OP.GG open uses the current snapshot URL and is not gated on Champ Select.
+pub fn manual_multi_opgg_url(snapshot: &AppSnapshot) -> Result<String, String> {
+    snapshot
+        .multi_opgg_url
+        .clone()
+        .ok_or_else(|| "No visible enemy Riot IDs detected yet.".to_string())
+}
+
 #[tauri::command]
 async fn get_state(state: State<'_, SharedState>) -> Result<AppSnapshot, String> {
     let guard = state.lock().await;
@@ -85,11 +93,7 @@ async fn open_url(app: AppHandle, url: String) -> Result<(), String> {
 async fn open_multi_opgg(app: AppHandle, state: State<'_, SharedState>) -> Result<String, String> {
     let url = {
         let guard = state.lock().await;
-        guard
-            .snapshot
-            .multi_opgg_url
-            .clone()
-            .ok_or_else(|| "No visible enemy Riot IDs detected yet.".to_string())?
+        manual_multi_opgg_url(&guard.snapshot)?
     };
 
     app.opener()
@@ -158,4 +162,30 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running 5s Assistant");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::opgg::build_multi_opgg_url;
+
+    #[test]
+    fn manual_open_multi_opgg_works_during_in_progress() {
+        let ids = vec!["EnemyTop#NA1".to_string(), "EnemyMid#NA1".to_string()];
+        let snapshot = AppSnapshot {
+            gameflow_phase: "InProgress".to_string(),
+            multi_opgg_url: build_multi_opgg_url("na", &ids),
+            ..Default::default()
+        };
+
+        let url = manual_multi_opgg_url(&snapshot).expect("manual open URL");
+        assert_eq!(url, snapshot.multi_opgg_url.clone().unwrap());
+        assert!(url.contains("EnemyTop"));
+    }
+
+    #[test]
+    fn manual_open_multi_opgg_errors_without_visible_enemies() {
+        let snapshot = AppSnapshot::default();
+        assert!(manual_multi_opgg_url(&snapshot).is_err());
+    }
 }

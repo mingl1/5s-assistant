@@ -43,6 +43,8 @@ pub struct ExtractedRoster {
     pub session_key: String,
     pub source: EnemySource,
     pub members: Vec<PendingEnemy>,
+    /// LCU match id when known. `0` means Champ Select has not published a real id yet.
+    pub game_id: i64,
 }
 
 pub fn format_riot_id_from_value(obj: &Value) -> Option<String> {
@@ -170,6 +172,7 @@ pub fn extract_champ_select_enemies(
         session_key,
         source,
         members,
+        game_id,
     })
 }
 
@@ -284,6 +287,7 @@ pub fn extract_custom_lobby_enemies(
         session_key,
         source: EnemySource::CustomLobby,
         members,
+        game_id: 0,
     })
 }
 
@@ -362,6 +366,7 @@ pub fn extract_clash_roster_members(
         session_key: format!("clash:{bracket_id}:{opponent_roster_id}"),
         source: EnemySource::ClashScouting,
         members,
+        game_id: 0,
     })
 }
 
@@ -444,6 +449,7 @@ pub fn extract_gameflow_loading_enemies(
         session_key: format!("game:{game_id}"),
         source: EnemySource::GameflowLoading,
         members,
+        game_id,
     })
 }
 
@@ -585,6 +591,14 @@ mod tests {
 
         let extracted = extract_champ_select_enemies(&session, Some(QUEUE_RANKED_5S)).unwrap();
         assert_eq!(extracted.session_key, "champselect:710:555001");
+        assert_eq!(extracted.game_id, 555001);
+
+        let mut pending = session.clone();
+        pending["gameId"] = json!(0);
+        let pending_extracted =
+            extract_champ_select_enemies(&pending, Some(QUEUE_RANKED_5S)).unwrap();
+        assert_eq!(pending_extracted.game_id, 0);
+        assert_eq!(pending_extracted.session_key, "champselect:710:0");
         assert_eq!(extracted.source, EnemySource::Ranked5sChampSelect);
         assert_eq!(extracted.members.len(), 3);
 
@@ -672,6 +686,7 @@ mod tests {
         let extracted =
             extract_gameflow_loading_enemies(&session, Some("me-puuid"), Some(2)).unwrap();
         assert_eq!(extracted.session_key, "game:888999");
+        assert_eq!(extracted.game_id, 888999);
         assert_eq!(extracted.members.len(), 2);
         assert!(!extracted.members[0].hidden);
         assert!(extracted.members[1].hidden);

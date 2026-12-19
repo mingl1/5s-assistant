@@ -1,16 +1,16 @@
 # 5s Assistant — Multi-OP.GG
 
-A lightweight native **Tauri v2** (Rust + React/TypeScript/Tailwind) desktop companion for League of Legends 5v5s that automatically detects your opponents and opens their **Multi-OP.GG** once per lobby/draft/match.
+A lightweight native **Tauri v2** (Rust + React/TypeScript/Tailwind) desktop companion for League of Legends 5v5s that automatically detects your opponents and opens their **Multi-OP.GG** once when Champ Select starts.
 
 ## Features
 
 - **Mode-Aware Automatic Enemy Detection**
   - **Ranked 5s (`queueId: 710`) Champ Select:** Reads visible `theirTeam` entries from LCU `/lol-champ-select/v1/session` and resolves each `puuid`/`summonerId` to `GameName#TagLine` as soon as Champ Select starts.
-  - **Custom 5v5 / Scrims / Tournament Draft:** Reads LCU `/lol-lobby/v2/lobby` (`customTeam100` / `customTeam200`) pre-draft relative to your team.
-  - **Clash (`queueId: 700`):** Reads the opposing bracket roster via `/lol-clash/v1/*` during scouting pre-draft.
-  - **Ranked Flex / Normal Draft Loading Screen & In-Game:** Automatically pulls enemies via LCU `/lol-gameflow/v1/session` and Riot's official **Live Client Data API** (`https://127.0.0.1:2999/liveclientdata/playerlist`) once the match loads.
+  - **Custom 5v5 / Scrims / Tournament Draft:** Reads LCU `/lol-lobby/v2/lobby` (`customTeam100` / `customTeam200`) pre-draft relative to your team, then Champ Select. Auto-open waits until Custom Champ Select (5 visible enemies).
+  - **Clash (`queueId: 700`):** Reads the opposing bracket roster via `/lol-clash/v1/*` during scouting pre-draft. Auto-open waits until Clash Champ Select.
+  - **Ranked Flex / Normal Draft Loading Screen & In-Game:** Pulls enemies via LCU `/lol-gameflow/v1/session` and Riot's official **Live Client Data API** (`https://127.0.0.1:2999/liveclientdata/playerlist`) once the match loads. These queues hide names in Champ Select, so Multi-OP.GG is opened manually after names appear.
 - **Riot Policy & Streamer Mode Compliant:** Strictly skips any player with `nameVisibilityType === "HIDDEN"` or masked Live Client names (Patch 25.20+ Streamer Mode). No de-anonymization hacks, memory reading, DLL injection, or input automation.
-- **Session Deduplication:** Auto-opens Multi-OP.GG **once per lobby / champ select / match** (waits for 5 enemies in Custom lobbies so tabs aren't spammed while players join).
+- **Session Deduplication:** Auto-opens Multi-OP.GG **once per match, only during Champ Select** (waits for 5 visible enemies in Custom Champ Select). Loading screen and in-game never auto-open.
 - **Auto Region Detection:** Reads platform from LCU `/riotclient/region-locale` and maps across all 17 OP.GG regions (`na`, `euw`, `eune`, `kr`, `jp`, `br`, `lan`, `las`, `oce`, `tr`, `ru`, `ph`, `sg`, `th`, `tw`, `vn`, `me`), with manual override.
 - **Instant Paste IGNs Fallback:** Paste Ranked 5s click-to-copy enemy names, `"Name #TAG joined the lobby"` lines, or comma/newline lists to parse & launch Multi-OP.GG immediately.
 
