@@ -170,8 +170,8 @@ export function EnemyRoster({
         <div className="mt-2.5 flex items-start gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 px-2.5 py-2 text-[11px] text-amber-200/90">
           <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
           <span>
-            Riot hides enemy names during Champ Select in this queue. Multi-OP.GG will
-            automatically pull them once the loading screen starts.
+            Riot hides enemy names during Champ Select in this queue. Names appear
+            after the match loads — use Open Multi-OP.GG then.
           </span>
         </div>
       )}

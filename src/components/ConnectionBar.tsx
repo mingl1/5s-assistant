@@ -126,7 +126,7 @@ export function ConnectionBar({
                 ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
                 : "border-slate-700/80 bg-slate-900/60 text-slate-400 hover:text-slate-200"
             }`}
-            title="Automatically open enemy Multi-OP.GG once per lobby / draft / match"
+            title="Automatically open enemy Multi-OP.GG once when Champ Select starts"
           >
             <Zap className="h-3 w-3" />
             Auto-Open {settings.autoOpen ? "ON" : "OFF"}

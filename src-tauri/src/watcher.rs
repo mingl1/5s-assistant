@@ -1,4 +1,4 @@
-use crate::dedup::SessionDeduplicator;
+use crate::dedup::{match_auto_open_key, SessionDeduplicator};
 use crate::lcu::{discover_lockfile, LcuClient};
 use crate::live_api::LiveClientApi;
 use crate::models::{
@@ -222,10 +222,12 @@ pub async fn poll_once(
     let mut enemies: Vec<EnemySlot> = Vec::new();
     let mut session_key: Option<String> = None;
     let mut primary_source: Option<EnemySource> = None;
+    let mut game_id: i64 = 0;
 
     if let (Some(roster), Some((lcu, _))) = (extracted, active_lcu.filter(|_| lcu_alive)) {
         session_key = Some(roster.session_key);
         primary_source = Some(roster.source);
+        game_id = roster.game_id;
 
         for pending in roster.members {
             if pending.hidden {
@@ -340,7 +342,7 @@ pub async fn poll_once(
         };
     } else if hidden_count > 0 {
         status_message =
-            "Enemies are hidden in this queue's Champ Select — will auto-pull at loading screen."
+            "Enemies are hidden in this queue's Champ Select. Names appear after the match loads — use Open Multi-OP.GG then."
                 .to_string();
     } else if lcu_alive {
         status_message = format!("Connected to League Client ({phase}). Waiting for 5v5 lobby or draft...");
@@ -350,22 +352,27 @@ pub async fn poll_once(
     let new_snapshot = {
         let mut guard = state.lock().await;
 
-        if let (Some(key), Some(url), Some(src)) = (&session_key, &multi_opgg_url, primary_source) {
-            if guard
-                .dedup
-                .should_auto_open(key, visible_ids.len(), src, guard.settings.auto_open)
-            {
-                guard.dedup.mark_opened(key.clone());
-                auto_open_url = Some((key.clone(), url.clone()));
+        if let (Some(url), Some(src)) = (&multi_opgg_url, primary_source) {
+            if guard.dedup.should_auto_open(
+                &phase,
+                game_id,
+                visible_ids.len(),
+                src,
+                guard.settings.auto_open,
+            ) {
+                if let Some(match_key) = match_auto_open_key(game_id) {
+                    guard.dedup.mark_opened(match_key.clone());
+                    auto_open_url = Some((match_key, url.clone()));
+                }
             }
         }
 
-        let auto_opened = session_key
+        let auto_opened = match_auto_open_key(game_id)
             .as_deref()
             .is_some_and(|k| guard.dedup.has_opened(k));
 
         let last_msg = if auto_open_url.is_some() {
-            Some("Auto-opened enemy Multi-OP.GG for this session.".to_string())
+            Some("Auto-opened enemy Multi-OP.GG for this Champ Select.".to_string())
         } else {
             guard.snapshot.last_auto_open_message.clone()
         };

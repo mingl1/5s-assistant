@@ -53,11 +53,13 @@ export function SettingsModal({
             />
             <div>
               <div className="text-xs font-medium text-slate-200">
-                Auto-open enemy Multi-OP.GG once per session
+                Auto-open enemy Multi-OP.GG once per Champ Select
               </div>
               <p className="mt-0.5 text-[11px] text-slate-400">
-                Opens your default browser automatically on Ranked 5s Champ Select,
-                Custom 5v5 lobby (at 5 enemies), Clash scouting, or Flex loading screen.
+                Opens your default browser automatically the first time Champ Select
+                starts and enemy names are visible (Ranked 5s, Custom, Clash). Flex
+                and Draft hide names in Champ Select, so open Multi-OP.GG manually
+                after the match loads.
               </p>
             </div>
           </label>
